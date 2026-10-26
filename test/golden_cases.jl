@@ -9,13 +9,16 @@ function capture(f; width = 80, color = false)
     return s
 end
 
+# the default glyphs differ on Windows (no partial blocks), pin the non-Windows ones
+const GLYPHS = BarGlyphs('|', '█', ['▏', '▎', '▍', '▌', '▋', '▊', '▉'], ' ', '|')
+
 const GOLDEN_CASES = [
     "progress" => io -> begin
-        p = Progress(10; desc = "Working:", output = io)
+        p = Progress(10; desc = "Working:", output = io, barglyphs = GLYPHS)
         update!(p, 3; force = true); next!(p; force = true); finish!(p)
     end,
     "progress_showspeed" => io -> begin
-        p = Progress(10; desc = "Working:", output = io, showspeed = true)
+        p = Progress(10; desc = "Working:", output = io, showspeed = true, barglyphs = GLYPHS)
         update!(p, 3; force = true); finish!(p)
     end,
     "progress_glyphs_barlen" => io -> begin
@@ -23,28 +26,28 @@ const GOLDEN_CASES = [
         update!(p, 3; force = true); update!(p, 7; force = true); finish!(p)
     end,
     "progress_desc_change" => io -> begin
-        p = Progress(10; desc = "A", output = io, barlen = 30)
+        p = Progress(10; desc = "A", output = io, barlen = 30, barglyphs = GLYPHS)
         update!(p, 3; force = true); update!(p, 5; desc = "Longer description", force = true); finish!(p)
     end,
     "progress_nobar_start" => io -> begin
-        p = Progress(10; output = io, barlen = 0, start = 2, showspeed = true)
+        p = Progress(10; output = io, barlen = 0, start = 2, showspeed = true, barglyphs = GLYPHS)
         update!(p, 4; force = true); finish!(p)
     end,
     "progress_max_steps" => io -> begin
-        p = Progress(10; output = io)
+        p = Progress(10; output = io, barglyphs = GLYPHS)
         update!(p, 4; force = true, max_steps = 20); update!(p, 20)
     end,
     "progress_showvalues_offset" => io -> begin
-        p = Progress(10; output = io, offset = 1)
+        p = Progress(10; output = io, offset = 1, barglyphs = GLYPHS)
         update!(p, 3; force = true, showvalues = [(:a, 1), (:bbb, "x")])
         update!(p, 10; showvalues = () -> [(:a, 2)])
     end,
     "progress_cancel" => io -> begin
-        p = Progress(10; output = io)
+        p = Progress(10; output = io, barglyphs = GLYPHS)
         update!(p, 3; force = true); cancel(p)
     end,
     "progress_color" => io -> begin
-        p = Progress(10; output = io, color = :red, barlen = 10)
+        p = Progress(10; output = io, color = :red, barlen = 10, barglyphs = GLYPHS)
         update!(p, 3; force = true); finish!(p; color = :yellow)
     end,
     "thresh" => io -> begin
